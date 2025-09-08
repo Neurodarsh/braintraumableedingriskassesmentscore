@@ -1,0 +1,95 @@
+def get_yes_no_input(prompt):
+    """
+    Gets a validated yes/no input from the user.
+    Returns True for 'yes' and False for 'no'.
+    """
+    while True:
+        response = input(prompt).strip().lower()
+        if response in ['y', 'yes']:
+            return True
+        elif response in ['n', 'no']:
+            return False
+        else:
+            print("Invalid input. Please enter 'yes' or 'no'.")
+
+def get_numeric_input(prompt):
+    """
+    Gets a validated numeric input from the user.
+    """
+    while True:
+        try:
+            value = float(input(prompt))
+            return value
+        except ValueError:
+            print("Invalid input. Please enter a number.")
+
+def calculate_brain_score():
+    """
+    Calculates the BRAIN score by prompting the user for each component.
+    Returns the total calculated score.
+    """
+    score = 0
+    print("\n--- BRAIN Score Calculator ---")
+    print("Please answer the following questions based on the patient's data.\n")
+
+    # B - Bleeding Diathesis (ROTEM)
+    print("--- (B) Bleeding Diathesis ---")
+    if get_yes_no_input("1. Is FIBTEM A5 < 9 mm? (yes/no): "):
+        score += 2
+    if get_yes_no_input("2. Is EXTEM A5 < 35 mm? (yes/no): "):
+        score += 2
+
+    # R - Radiological Severity
+    print("\n--- (R) Radiological Severity ---")
+    rotterdam_score = get_numeric_input("3. Enter the Rotterdam CT Score (1-6): ")
+    if rotterdam_score >= 4:
+        score += 2
+    
+    contusion_index = get_numeric_input("4. Enter the Contusion Index (0-9): ")
+    if contusion_index >= 4:
+        score += 1
+
+    # A - Anemia & Admission GCS
+    print("\n--- (A) Anemia & Admission GCS ---")
+    if get_yes_no_input("5. Is the admission GCS <= 8? (yes/no): "):
+        score += 1
+    if get_yes_no_input("6. Is the pre-operative Hemoglobin < 10 g/dL? (yes/no): "):
+        score += 1
+
+    return score
+
+def interpret_score(score):
+    """
+    Interprets the final BRAIN score and provides the risk stratification
+    and clinical implications based on the validation study.
+    """
+    print("\n" + "="*30)
+    print("           RESULTS")
+    print("="*30)
+    print(f"\nTotal BRAIN Score: {score} / 9")
+
+    if score <= 2:
+        risk = "Low Risk"
+        implication = ("Very low probability of a Significant Bleeding Event (SBE). "
+                       "The high Negative Predictive Value (99.0%) provides strong "
+                       "reassurance that a major hemorrhagic complication is unlikely.")
+    elif 3 <= score <= 6:
+        risk = "Moderate Risk"
+        implication = ("Significantly increased risk of SBE (34.5% probability). "
+                       "This score should prompt heightened vigilance, including closer "
+                       "monitoring and a lower threshold for repeat imaging or laboratory testing.")
+    else: # score >= 7
+        risk = "High Risk"
+        implication = ("Extremely high risk of SBE (>85% probability). "
+                       "The high Positive Predictive Value (88.0%) indicates this is a strong "
+                       "signal for immediate and aggressive intervention, including proactive "
+                       "hemostatic resuscitation.")
+
+    print(f"\nRisk Category: {risk}")
+    print(f"\nClinical Implication: {implication}")
+    print("\n" + "="*30)
+
+if __name__ == "__main__":
+    # Main execution block
+    total_score = calculate_brain_score()
+    interpret_score(total_score)
